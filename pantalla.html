@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pantalla · El Juego del Dinero</title>
+<link rel="icon" href="logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.lobby{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}
+.qrbox{background:#fff;border-radius:18px;padding:18px;text-align:center;color:#0f1e3d}
+.qrbox svg,.qrbox img{width:100%;height:auto;display:block}
+.code{font-family:"Space Grotesk",Inter,sans-serif;font-size:56px;font-weight:700;letter-spacing:6px;color:#1d4f91;margin:6px 0 0}
+.url{font-size:15px;word-break:break-all;color:#43536e}
+.avs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.av{background:rgba(15,40,86,.95);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center;animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+.av .e{font-size:46px;line-height:1.1}
+.av .n{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av .s{font-size:13px;color:var(--mute)}
+.av.ok{border-color:var(--up)}.av.ok .s{color:var(--up)}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.count{font-family:"Space Grotesk",Inter,sans-serif;font-size:28px;font-weight:700}
+.lb{display:grid;gap:8px}
+.lbr{display:grid;grid-template-columns:44px 52px minmax(0,1fr) 150px 90px;gap:10px;align-items:center;background:rgba(15,40,86,.95);border:1px solid var(--line);border-radius:12px;padding:8px 12px;transition:transform .4s}
+.lbr .rk{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;font-size:22px;color:var(--sky2)}
+.lbr .e{font-size:34px;text-align:center}
+.lbr .lbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:4px}
+.lbr .lbar span{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#4ade80);transition:width .8s}
+.lbr .v{text-align:right;font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;font-size:20px;white-space:nowrap}
+.lbr .dl{text-align:right;font-weight:600;white-space:nowrap}
+.lbr.out{opacity:.5}
+.tags{font-size:13px;color:var(--down)}
+.gwrap{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px;align-items:start}
+.pod .e{font-size:64px}
+.big-msg{text-align:center;padding:60px 20px}
+@media(max-width:980px){.lobby,.gwrap{grid-template-columns:minmax(0,1fr)}.lbr{grid-template-columns:36px 40px minmax(0,1fr) 110px}.lbr .dl{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+ <div class="brand"><span class="logo"><img src="logo.webp" alt="División Metro Sur" height="52"></span>
+  <div>El Juego del Dinero<small>Pantalla del facilitador · División Metro Sur</small></div></div>
+ <div class="tabs"><span class="tag w" id="phase">Conectando…</span></div>
+</div></header>
+<main class="wrap">
+ <section id="v-load" class="panel big-msg"><h2 id="loadmsg">Conectando…</h2><p class="muted" id="loadsub"></p></section>
+
+ <section id="v-start" class="hide">
+  <div class="panel big-msg">
+   <h1>¿Quién sigue en el juego después de 8 años?</h1>
+   <p class="muted">Crea una sala, proyecta el código QR y cada Director entra desde su celular con su apodo y su emoji.</p>
+   <div class="controls" style="justify-content:center"><button class="btn pri bigbtn" id="create">Crear sala</button></div>
+  </div>
+ </section>
+
+ <section id="v-lobby" class="hide">
+  <div class="lobby">
+   <div class="qrbox"><div id="qr"></div><p class="small" style="margin:8px 0 0">Escanea o entra a</p><p class="url" id="joinurl"></p><p class="small" style="margin:6px 0 0">Código de sala</p><p class="code" id="code"></p></div>
+   <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2>Jugadores en la sala</h2><span class="count" id="pcount">0</span></div>
+    <p class="muted">Cada quien juega por su cuenta con $1,000,000 ficticio. Gana quien termine con más patrimonio real.</p>
+    <div class="avs" id="lobbyavs"></div>
+    <div class="controls"><button class="btn pri bigbtn" id="startgame">Iniciar el juego</button><button class="btn ghost" id="newroom">Nueva sala</button></div>
+   </div>
+  </div>
+ </section>
+
+ <section id="v-game" class="hide">
+  <div class="yearhead"><h2 id="ytitle">Año 1</h2><div class="pips" id="pips"></div><span class="muted small" id="infl" style="margin-left:auto"></span></div>
+  <div class="gwrap">
+   <div>
+    <div class="card" id="card"><div class="card-in">
+     <div class="face front"><span class="tag">Noticia del año</span><div class="news" id="news"></div><p class="muted small">Decidan en su celular. Pueden cambiar su decisión hasta que se revele el año.</p></div>
+     <div class="face back" id="back"></div>
+    </div></div>
+    <div class="controls"><button class="btn pri" id="go">Revelar el año</button><button class="btn ghost" id="showqr">Ver QR</button></div>
+    <p class="small muted" id="gohint"></p>
+   </div>
+   <div class="panel">
+    <h3 id="rtitle">¿Quién ya decidió?</h3>
+    <div id="board" style="margin-top:12px"></div>
+   </div>
+  </div>
+ </section>
+
+ <section id="v-final" class="hide">
+  <div class="panel">
+   <h1 id="ftitle">Resultados finales</h1>
+   <p class="muted" id="fsub"></p>
+   <div class="podium" id="podium"></div>
+   <div class="lb" id="frank"></div>
+  </div>
+  <div class="panel" style="margin-top:20px">
+   <h2>Lo que el juego acaba de enseñar</h2>
+   <div class="lessons" id="lessons"></div>
+   <div class="controls"><button class="btn ghost" id="newroom2">Nueva sala</button></div>
+  </div>
+ </section>
+ <div class="modal hide" id="qrmodal"><div class="panel" style="max-width:520px;text-align:center"><div class="qrbox"><div id="qr2"></div><p class="code" id="code2"></p></div><div class="controls" style="justify-content:center"><button class="btn" id="qrclose">Cerrar</button></div></div></div>
+ <div class="modal hide" id="modal"><div class="panel"><h3 id="m-t"></h3><p class="muted" id="m-b"></p><div class="controls"><button class="btn" id="m-no">Cancelar</button><button class="btn pri" id="m-yes">Confirmar</button></div></div></div>
+</main>
+<script src="qrcode.js"></script>
+<script type="module">
+import {ready,configured,db,$,esc,pct,KEEP,GET,doc,setDoc,getDoc,updateDoc,onSnapshot,collection,writeBatch,serverTimestamp} from './common.js';
+import {ASSETS,PRESETS,YEARS,applyDecision,resolveYear,netOf,fmt} from './engine.js';
+
+const show=v=>['load','start','lobby','game','final'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
+let me=null,code=null,room=null,players={},results={},unsub=[];
+const joinURL=c=>new URL('index.html?sala='+c,location.href).href;
+function qrInto(el,text){const q=qrcode(0,'M');q.addData(text);q.make();el.innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}
+function confirmBox(t,b,fn){$('m-t').textContent=t;$('m-b').textContent=b;$('modal').classList.remove('hide');$('m-yes').onclick=()=>{$('modal').classList.add('hide');fn()};$('m-no').onclick=()=>$('modal').classList.add('hide')}
+
+async function boot(){
+ if(!configured){$('loadmsg').textContent='Falta configurar Firebase';$('loadsub').textContent='Pega la configuración en firebase-config.js.';return}
+ try{me=await ready()}catch(e){$('loadmsg').textContent='No se pudo conectar';$('loadsub').textContent='Revisa tu internet y recarga la página.';return}
+ const saved=GET('jdd-host');
+ if(saved){const s=await getDoc(doc(db,'rooms',saved));if(s.exists()&&s.data().hostUid===me.uid){openRoom(saved);return}}
+ show('start');$('phase').textContent='Sin sala';
+}
+function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let c='';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];return c}
+$('create').onclick=async()=>{
+ $('create').disabled=true;
+ for(let k=0;k<5;k++){const c=genCode();const s=await getDoc(doc(db,'rooms',c));if(!s.exists()){
+  await setDoc(doc(db,'rooms',c),{hostUid:me.uid,phase:'lobby',yi:0,inf:1,compDead:false,cap:1000000,createdAt:serverTimestamp()});
+  KEEP('jdd-host',c);openRoom(c);return}}
+ $('create').disabled=false;
+};
+const newRoom=()=>confirmBox('¿Crear una sala nueva?','La sala actual se queda cerrada y los jugadores tendrán que volver a entrar.',()=>{unsub.forEach(f=>f());unsub=[];KEEP('jdd-host');room=null;players={};results={};show('start');$('create').disabled=false});
+$('newroom').onclick=newRoom;$('newroom2').onclick=newRoom;
+function openRoom(c){
+ code=c;$('code').textContent=c;$('code2').textContent=c;$('joinurl').textContent=joinURL(c);qrInto($('qr'),joinURL(c));qrInto($('qr2'),joinURL(c));
+ unsub.forEach(f=>f());
+ unsub=[onSnapshot(doc(db,'rooms',c),s=>{room=s.data();render()}),
+  onSnapshot(collection(db,'rooms',c,'players'),q=>{players={};q.forEach(d=>players[d.id]=d.data());render()}),
+  onSnapshot(collection(db,'rooms',c,'results'),q=>{results={};q.forEach(d=>results[d.id]=d.data());render()})];
+}
+$('showqr').onclick=()=>$('qrmodal').classList.remove('hide');$('qrclose').onclick=()=>$('qrmodal').classList.add('hide');
+
+const ids=()=>Object.keys(players).sort((a,b)=>(players[a].joinedAt||0)-(players[b].joinedAt||0));
+const realOf=r=>r?netOf(r)/room.inf:room.cap/room.inf;
+function render(){
+ if(!room)return;
+ const n=ids().length;$('pcount').textContent=n+(n===1?' jugador':' jugadores');
+ if(room.phase==='lobby'){show('lobby');$('phase').textContent='Sala abierta · '+code;
+  $('lobbyavs').innerHTML=ids().map(id=>`<div class="av"><div class="e">${esc(players[id].emoji)}</div><div class="n">${esc(players[id].name)}</div></div>`).join('')||'<p class="muted">Esperando al primer jugador…</p>';return}
+ if(room.phase==='final'){show('final');$('phase').textContent='Resultados · '+code;renderFinal();return}
+ show('game');const y=YEARS[room.yi],rev=room.phase==='reveal';
+ $('phase').textContent=(rev?'Resultado':'Decisión')+' · Sala '+code;
+ $('ytitle').textContent=`Año ${room.yi+1} de ${YEARS.length}`;
+ $('pips').innerHTML=YEARS.map((_,i)=>`<span class="pip ${i<room.yi||(i===room.yi&&rev)?'done':i===room.yi?'now':''}"></span>`).join('');
+ $('infl').textContent='Inflación acumulada: '+pct((room.inf-1)*100);
+ $('news').textContent=y.news;
+ $('back').innerHTML=`<span class="tag">${esc(y.lesson)}</span><h2 style="margin-top:10px">${esc(y.t)}</h2><div class="ret">${ASSETS.map(a=>{const v=y.r[a.k],dead=a.k==='comp'&&room.compDead&&!y.kill;return `<div class="rrow"><span><span class="dot" style="display:inline-block;background:${a.c};margin-right:8px"></span>${a.n}</span><span class="v ${v>0?'up':v<0?'down':''}">${dead?'—':pct(v)}</span></div>`}).join('')}<div class="rrow"><span class="muted">Inflación del año</span><span class="v down">${pct(y.inf)}</span></div></div>${y.imp?`<div class="imp">⚠ ${esc(y.impTxt)}</div>`:''}<p>${esc(y.story)}</p>`;
+ $('card').classList.toggle('flip',rev);
+ const decided=ids().filter(id=>players[id].dec&&players[id].dec[room.yi]);
+ if(!rev){
+  $('rtitle').textContent=`¿Quién ya decidió? ${decided.length} de ${n}`;
+  $('board').innerHTML=`<div class="avs">${ids().map(id=>{const ok=decided.includes(id),r=results[id];return `<div class="av ${ok?'ok':''}" style="animation:none"><div class="e">${esc(players[id].emoji)}</div><div class="n">${esc(players[id].name)}</div><div class="s">${r&&r.out?'Fuera del juego':ok?'✓ Listo':'Pensando…'}</div></div>`}).join('')}</div>`;
+  $('go').textContent='Revelar el año';$('gohint').textContent=decided.length<n?'Quien no decida repite su decisión del año anterior (el primer año: perfil balanceado).':'¡Todos listos!';
+ }else{
+  $('rtitle').textContent='Ranking por patrimonio real';board(false);
+  $('go').textContent=room.yi===YEARS.length-1?'Ver resultados finales':'Siguiente año';$('gohint').textContent='';
+ }
+}
+function tags(r){const f=(r&&r.flags)||{},o=[];if(r&&r.out)o.push('Fuera del juego');if(f.comp)o.push('Perdió con el negocio familiar');if(f.margin)o.push('Venta forzada por deuda');if(f.forced)o.push('Vendió con castigo');if(f.panic)o.push('Salió en el pánico');return o}
+function board(final){
+ const rows=ids().map(id=>({id,p:players[id],r:results[id],v:realOf(results[id])})).sort((a,b)=>b.v-a.v),max=Math.max(1,...rows.map(o=>o.v));
+ const html=rows.map((o,k)=>`<div class="lbr ${o.r&&o.r.out?'out':''}"><span class="rk">${k+1}</span><span class="e">${esc(o.p.emoji)}</span><div><strong>${esc(o.p.name)}</strong><div class="lbar"><span style="width:${(o.v/max*100).toFixed(1)}%"></span></div>${tags(o.r).length?`<div class="tags">${esc(tags(o.r).join(' · '))}</div>`:''}</div><span class="v">${fmt(o.v)}</span><span class="dl ${(final?o.v-room.cap:(o.r?o.r.d:0))>=0?'up':'down'}">${final?pct((o.v/room.cap-1)*100):pct(o.r?o.r.d:0)}</span></div>`).join('');
+ (final?$('frank'):$('board')).innerHTML=`<div class="lb">${html}</div>`;return rows;
+}
+function renderFinal(){
+ const rows=board(true);
+ $('ftitle').textContent=rows.length&&rows[0].v>0?`¡Gana ${rows[0].p.emoji} ${rows[0].p.name}!`:'Resultados finales';
+ $('fsub').textContent=`Después de 8 años y ${pct((room.inf-1)*100)} de inflación acumulada. Ranking por patrimonio real.`;
+ const pod=[rows[1],rows[0],rows[2]].filter(Boolean);
+ $('podium').innerHTML=pod.map(o=>{const pl=rows.indexOf(o)+1;return `<div class="pod" style="min-height:${pl===1?230:pl===2?190:160}px"><div class="e">${esc(o.p.emoji)}</div><div class="pl">${pl}º</div><strong>${esc(o.p.name)}</strong><div class="num">${fmt(o.v)}</div></div>`}).join('');
+ $('lessons').innerHTML=YEARS.map((y,i)=>`<div class="lesson"><span class="tag">Año ${i+1} · ${esc(y.t)}</span><h3 style="margin-top:8px">${esc(y.lesson)}</h3><p class="small muted" style="margin:6px 0 0">${esc(y.story)}</p></div>`).join('');
+}
+$('startgame').onclick=()=>{if(!ids().length)return;confirmBox('¿Iniciar el juego?',`Entran ${ids().length} jugadores. Quien llegue después empieza con $1,000,000 en el año en curso.`,()=>updateDoc(doc(db,'rooms',code),{phase:'decide',yi:0}))};
+$('go').onclick=async()=>{
+ if(!room)return;$('go').disabled=true;
+ try{
+  if(room.phase==='decide')await reveal();
+  else if(room.yi===YEARS.length-1)await updateDoc(doc(db,'rooms',code),{phase:'final'});
+  else await updateDoc(doc(db,'rooms',code),{phase:'decide',yi:room.yi+1});
+ }catch(e){alertBox(e)}
+ $('go').disabled=false;
+};
+function alertBox(e){confirmBox('No se pudo guardar','Revisa la conexión e inténtalo otra vez. ('+(e&&e.code||e)+')',()=>{})}
+async function reveal(){
+ const y=YEARS[room.yi],prevInf=room.inf,cap=room.cap,yi=room.yi,batch=writeBatch(db),out={};
+ for(const id of ids()){
+  const prev=results[id];
+  const t=prev?JSON.parse(JSON.stringify(prev)):{h:{liq:cap,cetes:0,fondo:0,acc:0,comp:0},debt:0,alloc:{...PRESETS['Balanceado']},lev:0,blocked:0,out:false,hist:Array(yi+1).fill(cap*(1/prevInf)),flags:{},hadEq:0};
+  const dec=players[id].dec&&players[id].dec[yi];
+  if(dec){t.alloc={...dec.alloc};t.lev=+dec.lev||0}
+  if(room.compDead){t.alloc.cetes=(+t.alloc.cetes||0)+(+t.alloc.comp||0);t.alloc.comp=0}
+  if(t.blocked>0){t.alloc.cetes=(+t.alloc.cetes||0)+(+t.alloc.acc||0);t.alloc.acc=0;t.lev=0}
+  const sum=ASSETS.reduce((s,a)=>s+(+t.alloc[a.k]||0),0);if(sum!==100){t.alloc={...PRESETS['Balanceado']};if(room.compDead||t.blocked>0){t.alloc.cetes+=t.alloc.acc;t.alloc.acc=0}}
+  const before=netOf(t)/prevInf,wasBlocked=t.blocked>0;t.flags=t.flags||{};
+  if(yi<4&&(+t.alloc.acc||0)+(+t.alloc.fondo||0)>0)t.hadEq=1;
+  if((yi===4||yi===5)&&(+t.alloc.acc||0)+(+t.alloc.fondo||0)===0&&t.hadEq)t.flags.panic=1;
+  applyDecision(t);t.ev=resolveYear(t,y,cap,yi);
+  t.ev.forEach(e=>{if(/margen/.test(e.txt))t.flags.margin=1;if(/castigo/.test(e.txt))t.flags.forced=1;if(/negocio familiar/.test(e.txt))t.flags.comp=1});
+  if(wasBlocked)t.blocked--;t._b=before;out[id]=t;
+ }
+ const inf=prevInf*(1+y.inf/100);
+ const ranked=Object.keys(out).sort((a,b)=>netOf(out[b])-netOf(out[a]));
+ ranked.forEach((id,k)=>{const t=out[id],r=netOf(t)/inf;t.d=t._b>0?(r/t._b-1)*100:0;delete t._b;t.hist.push(r);t.rank=k+1;t.of=ranked.length;t.yi=yi;batch.set(doc(db,'rooms',code,'results',id),t)});
+ batch.update(doc(db,'rooms',code),{phase:'reveal',inf,compDead:room.compDead||!!y.kill});
+ await batch.commit();
+}
+boot();
+</script>
+</body>
+</html>
