@@ -75,7 +75,7 @@
      <div class="face front"><span class="tag">Noticia del año</span><div class="news" id="news"></div><p class="muted small">Decidan en su celular. Pueden cambiar su decisión hasta que se revele el año.</p></div>
      <div class="face back" id="back"></div>
     </div></div>
-    <div class="controls"><button class="btn pri" id="go">Revelar el año</button><button class="btn ghost" id="showqr">Ver QR</button></div>
+    <div class="controls"><button class="btn pri" id="go">Revelar el año</button><button class="btn ghost" id="showqr">Ver QR</button><button class="btn ghost" id="newroom3">Reiniciar juego</button></div>
     <p class="small muted" id="gohint"></p>
    </div>
    <div class="panel">
@@ -127,8 +127,8 @@ $('create').onclick=async()=>{
   KEEP('jdd-host',c);openRoom(c);return}}
  $('create').disabled=false;
 };
-const newRoom=()=>confirmBox('¿Crear una sala nueva?','La sala actual se queda cerrada y los jugadores tendrán que volver a entrar.',()=>{unsub.forEach(f=>f());unsub=[];KEEP('jdd-host');room=null;players={};results={};show('start');$('create').disabled=false});
-$('newroom').onclick=newRoom;$('newroom2').onclick=newRoom;
+const newRoom=()=>confirmBox('¿Reiniciar con una sala nueva?','La sala actual se cierra: se genera un código nuevo y los jugadores tendrán que volver a escanear el QR.',()=>{unsub.forEach(f=>f());unsub=[];KEEP('jdd-host');room=null;players={};results={};show('start');$('create').disabled=false});
+$('newroom').onclick=newRoom;$('newroom2').onclick=newRoom;$('newroom3').onclick=newRoom;
 function openRoom(c){
  code=c;$('code').textContent=c;$('code2').textContent=c;$('joinurl').textContent=joinURL(c);qrInto($('qr'),joinURL(c));qrInto($('qr2'),joinURL(c));
  unsub.forEach(f=>f());
