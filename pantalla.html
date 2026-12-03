@@ -144,7 +144,7 @@ function render(){
  if(!room)return;
  const n=ids().length;$('pcount').textContent=n+(n===1?' jugador':' jugadores');
  if(room.phase==='lobby'){show('lobby');$('phase').textContent='Sala abierta · '+code;
-  $('lobbyavs').innerHTML=ids().map(id=>`<div class="av"><div class="e">${esc(players[id].emoji)}</div><div class="n">${esc(players[id].name)}</div></div>`).join('')||'<p class="muted">Esperando al primer jugador…</p>';return}
+  $('lobbyavs').innerHTML=ids().map(id=>`<div class="av"><div class="e">${esc(players[id].emoji)}</div><div class="n">${esc(players[id].name)}</div></div>`).join('')||'<p class="muted" style="grid-column:1/-1">Esperando al primer jugador… Escaneen el QR.</p>';return}
  if(room.phase==='final'){show('final');$('phase').textContent='Resultados · '+code;renderFinal();return}
  show('game');const y=YEARS[room.yi],rev=room.phase==='reveal';
  $('phase').textContent=(rev?'Resultado':'Decisión')+' · Sala '+code;
