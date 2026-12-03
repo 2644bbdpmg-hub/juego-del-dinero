@@ -75,15 +75,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('future').classL
 /* ---------- PDF ---------- */
 let DL=null;
 function loadPdfLib(){return window.jspdf?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
-function logoPng(){const img=$('logoimg'),c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0);return {d:c.toDataURL('image/png'),w:c.width,h:c.height}}
-async function makePdf(msgEl){
+function logoPng(){const img=$('logoimg')||document.querySelector('.logo img');if(!img||!img.naturalWidth)return null;const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0);return {d:c.toDataURL('image/png'),w:c.width,h:c.height}}
+async function makePdf(msgEl){try{await buildPdf(msgEl)}catch(e){console.error(e);msgEl.textContent='No se pudo generar el PDF. Intenta de nuevo.'}}
+async function buildPdf(msgEl){
  msgEl.textContent='Preparando tu PDF…';
  try{await loadPdfLib()}catch(e){msgEl.textContent='No se pudo cargar el generador de PDF. Revisa tu conexión.';return}
  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'letter'}),W=612,M=48;let y=M;
  const P=plan(),gas=GASTOS.reduce((t,[k])=>t+n_(B[k]),0),ds=B.debts.filter(d=>n_(d.s)>0);
  const navy=[10,26,58],sky=[3,121,181],grey=[90,104,128],green=[22,140,70];
  const need=h=>{if(y+h>742){doc.addPage();y=M}};
- const lg=logoPng(),lw=110,lh=lw*lg.h/lg.w;doc.addImage(lg.d,'PNG',W-M-lw,y-6,lw,lh);
+ const lg=logoPng(),lw=110,lh=lg?lw*lg.h/lg.w:0;if(lg)doc.addImage(lg.d,'PNG',W-M-lw,y-6,lw,lh);
  doc.setFont('helvetica','bold');doc.setFontSize(22);doc.setTextColor(...navy);doc.text('Mi Balance',M,y+18);
  doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(...grey);doc.text('Mi Playbook Financiero · Taller de inversiones',M,y+36);
  doc.text((B.fir?B.fir+' · ':'')+new Date().toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}),M,y+52);y+=Math.max(70,lh+10);
