@@ -11,6 +11,7 @@
 <style>
 .lobby{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}
 .qrbox{background:#fff;border-radius:18px;padding:18px;text-align:center;color:#0f1e3d}
+#qr{max-width:340px;margin:0 auto}
 .qrbox svg,.qrbox img{width:100%;height:auto;display:block}
 .code{font-family:"Space Grotesk",Inter,sans-serif;font-size:56px;font-weight:700;letter-spacing:6px;color:#1d4f91;margin:6px 0 0}
 .url{font-size:15px;word-break:break-all;color:#43536e}
@@ -35,7 +36,8 @@
 .gwrap{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px;align-items:start}
 .pod .e{font-size:64px}
 .big-msg{text-align:center;padding:60px 20px}
-@media(max-width:980px){.lobby,.gwrap{grid-template-columns:minmax(0,1fr)}.lbr{grid-template-columns:36px 40px minmax(0,1fr) 110px}.lbr .dl{display:none}}
+@media(max-width:980px){.lobby{grid-template-columns:minmax(0,260px) minmax(0,1fr)}.gwrap{grid-template-columns:minmax(0,1fr)}.code{font-size:36px;letter-spacing:3px}}
+@media(max-width:640px){.lobby{grid-template-columns:minmax(0,1fr)}.lbr{grid-template-columns:36px 40px minmax(0,1fr) 110px}.lbr .dl{display:none}}
 </style>
 </head>
 <body>
@@ -62,7 +64,8 @@
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2>Jugadores en la sala</h2><span class="count" id="pcount">0</span></div>
     <p class="muted">Cada quien juega por su cuenta con $1,000,000 ficticio. Gana quien termine con más patrimonio real.</p>
     <div class="avs" id="lobbyavs"></div>
-    <div class="controls"><button class="btn pri bigbtn" id="startgame">Iniciar el juego</button><button class="btn ghost" id="newroom">Nueva sala</button></div>
+    <div class="controls"><button class="btn pri bigbtn" id="startgame">Iniciar el juego</button><button class="btn ghost" id="newroom">Nueva sala</button><a class="btn ghost" id="testplay" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Probar como jugador ↗</a></div>
+    <p class="small muted" id="starthint" style="margin-top:8px"></p>
    </div>
   </div>
  </section>
@@ -130,7 +133,7 @@ $('create').onclick=async()=>{
 const newRoom=()=>confirmBox('¿Reiniciar con una sala nueva?','La sala actual se cierra: se genera un código nuevo y los jugadores tendrán que volver a escanear el QR.',()=>{unsub.forEach(f=>f());unsub=[];KEEP('jdd-host');room=null;players={};results={};show('start');$('create').disabled=false});
 $('newroom').onclick=newRoom;$('newroom2').onclick=newRoom;$('newroom3').onclick=newRoom;
 function openRoom(c){
- code=c;$('code').textContent=c;$('code2').textContent=c;$('joinurl').textContent=joinURL(c);qrInto($('qr'),joinURL(c));qrInto($('qr2'),joinURL(c));
+ code=c;$('testplay').href=joinURL(c);$('code').textContent=c;$('code2').textContent=c;$('joinurl').textContent=joinURL(c);qrInto($('qr'),joinURL(c));qrInto($('qr2'),joinURL(c));
  unsub.forEach(f=>f());
  unsub=[onSnapshot(doc(db,'rooms',c),s=>{room=s.data();render()}),
   onSnapshot(collection(db,'rooms',c,'players'),q=>{players={};q.forEach(d=>players[d.id]=d.data());render()}),
@@ -144,7 +147,7 @@ function render(){
  if(!room)return;
  const n=ids().length;$('pcount').textContent=n+(n===1?' jugador':' jugadores');
  if(room.phase==='lobby'){show('lobby');$('phase').textContent='Sala abierta · '+code;
-  $('lobbyavs').innerHTML=ids().map(id=>`<div class="av"><div class="e">${esc(players[id].emoji)}</div><div class="n">${esc(players[id].name)}</div></div>`).join('')||'<p class="muted" style="grid-column:1/-1">Esperando al primer jugador… Escaneen el QR.</p>';return}
+  $('starthint').textContent=n?'':'El botón Iniciar se activa cuando entre el primer jugador.';$('startgame').style.opacity=n?1:.5;$('lobbyavs').innerHTML=ids().map(id=>`<div class="av"><div class="e">${esc(players[id].emoji)}</div><div class="n">${esc(players[id].name)}</div></div>`).join('')||'<p class="muted" style="grid-column:1/-1">Esperando al primer jugador… Escaneen el QR.</p>';return}
  if(room.phase==='final'){show('final');$('phase').textContent='Resultados · '+code;renderFinal();return}
  show('game');const y=YEARS[room.yi],rev=room.phase==='reveal';
  $('phase').textContent=(rev?'Resultado':'Decisión')+' · Sala '+code;
@@ -178,7 +181,7 @@ function renderFinal(){
  $('podium').innerHTML=pod.map(o=>{const pl=rows.indexOf(o)+1;return `<div class="pod" style="min-height:${pl===1?230:pl===2?190:160}px"><div class="e">${esc(o.p.emoji)}</div><div class="pl">${pl}º</div><strong>${esc(o.p.name)}</strong><div class="num">${fmt(o.v)}</div></div>`}).join('');
  $('lessons').innerHTML=YEARS.map((y,i)=>`<div class="lesson"><span class="tag">Año ${i+1} · ${esc(y.t)}</span><h3 style="margin-top:8px">${esc(y.lesson)}</h3><p class="small muted" style="margin:6px 0 0">${esc(y.story)}</p></div>`).join('');
 }
-$('startgame').onclick=()=>{if(!ids().length)return;confirmBox('¿Iniciar el juego?',`Entran ${ids().length} jugadores. Quien llegue después empieza con $1,000,000 en el año en curso.`,()=>updateDoc(doc(db,'rooms',code),{phase:'decide',yi:0}))};
+$('startgame').onclick=()=>{if(!ids().length){$('starthint').textContent='Todavía no hay jugadores. Pide que escaneen el QR con su celular; aparecerán aquí con su emoji.';return}confirmBox('¿Iniciar el juego?',`Entran ${ids().length} jugadores. Quien llegue después empieza con $1,000,000 en el año en curso.`,()=>updateDoc(doc(db,'rooms',code),{phase:'decide',yi:0}))};
 $('go').onclick=async()=>{
  if(!room)return;$('go').disabled=true;
  try{
